@@ -36,6 +36,19 @@ def demo():
     assert d(2028, 12, 24) not in n2028
     assert {d(2028, 12, 3), d(2028, 12, 10), d(2028, 12, 17)} <= set(n2028)
 
+    # Pelne listy wg ustawy, 2027-2030 zgodne z kalendarzswiat.pl (sprawdzone 9.12.2026)
+    oficjalne = {
+        2025: "26.01 13.04 27.04 29.06 31.08 07.12 14.12 21.12",
+        2026: "25.01 29.03 26.04 28.06 30.08 06.12 13.12 20.12",
+        2027: "31.01 21.03 25.04 27.06 29.08 05.12 12.12 19.12",
+        2028: "30.01 09.04 30.04 25.06 27.08 03.12 10.12 17.12",
+        2029: "28.01 25.03 29.04 24.06 26.08 09.12 16.12 23.12",
+        2030: "27.01 14.04 28.04 30.06 25.08 08.12 15.12 22.12",
+    }
+    for rok, lista in oficjalne.items():
+        wyliczone = " ".join(x.strftime("%d.%m") for x in get_trade_sundays(rok))
+        assert wyliczone == lista, (rok, wyliczone)
+
     # --- Czy wolno grac ---
     assert not is_trade_day(d(2026, 7, 26)), "zwykla niedziela = cisza (zgloszenie z Bielskiej)"
     assert is_trade_day(d(2026, 7, 26), sunday_inverted=True), "Krotka 2a handluje w niehandlowe"
@@ -47,7 +60,7 @@ def demo():
     assert not is_trade_day(d(2026, 8, 15)), "swieto ma zamykac takze sklepy z odwroconymi..."
     assert not is_trade_day(d(2026, 8, 15), sunday_inverted=True), "...niedzielami"
 
-    print("OK - kalendarz handlowy: niedziele handlowe 2025-2028 i swieta licza sie poprawnie")
+    print("OK - kalendarz handlowy: niedziele handlowe 2025-2030 i swieta licza sie poprawnie")
 
 
 if __name__ == "__main__":

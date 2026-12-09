@@ -45,6 +45,7 @@ def _get_fixed_holidays(year):
         datetime.date(year, 8, 15),   # Wniebowziêcie NMP
         datetime.date(year, 11, 1),   # Wszystkich Œwiêtych
         datetime.date(year, 11, 11),  # Œwiêto Niepodleg³oœci
+        datetime.date(year, 12, 24),  # Wigilia (wolna od 2025)
         datetime.date(year, 12, 25),  # Bo¿e Narodzenie (pierwszy dzieñ)
         datetime.date(year, 12, 26),  # Bo¿e Narodzenie (drugi dzieñ)
     }
@@ -66,7 +67,7 @@ def get_trade_sundays(year):
     Zwraca listê niedziel handlowych w danym roku.
     W Polsce od 2018: generalny zakaz handlu w niedziele,
     z wyj¹tkiem ostatnich niedziel stycznia, kwietnia, czerwca i sierpnia
-    oraz 2 niedziel przed Wielkanoc¹ i 2 przed Bo¿ym Narodzeniem.
+    oraz niedzieli przed Wielkanoc¹ i 3 przed Bo¿ym Narodzeniem.
 
     Uwaga: konkretne dni mog¹ siê zmieniaæ.
     Dla pewnoœci zawsze sprawdŸ aktualne przepisy (gov.pl).
@@ -89,15 +90,13 @@ def get_trade_sundays(year):
     palm_sunday = easter_date - datetime.timedelta(days=7)
     trade_sundays.append(palm_sunday)
 
-    # 2 niedziele przed Bo¿ym Narodzeniem: bierzemy ostatni¹ niedzielê PRZED 25.12
-    # i cofamy siê o tydzieñ. Odejmowanie 7 i 14 dni od 25.12 gubi³o jedn¹ niedzielê
-    # (2026: wychodzi³o 6 i 13 grudnia zamiast 13 i 20, 2025: 7 i 14 zamiast 14 i 21),
-    # wiêc sklep milk³ w najwiêkszy handlowy dzieñ roku.
-    last_sunday = datetime.date(year, 12, 24)
+    # Od 2025 (ustawa z 6.12.2024): trzy kolejne niedziele przed 24.12, a Wigilia jest wolna.
+    # Liczymy od 23.12, bo gdy 24.12 wypada w niedziele, to ona jest swietem, nie handlowa.
+    last_sunday = datetime.date(year, 12, 23)
     while last_sunday.weekday() != 6:
         last_sunday -= datetime.timedelta(days=1)
-    trade_sundays.append(last_sunday)
-    trade_sundays.append(last_sunday - datetime.timedelta(days=7))
+    for weeks in range(3):
+        trade_sundays.append(last_sunday - datetime.timedelta(days=7 * weeks))
 
     return sorted(set(trade_sundays))
 
@@ -120,6 +119,7 @@ def _get_holiday_name(date_obj):
         datetime.date(year, 8, 15): "Wniebowziêcie NMP",
         datetime.date(year, 11, 1): "Wszystkich Œwiêtych",
         datetime.date(year, 11, 11): "Œwiêto Niepodleg³oœci",
+        datetime.date(year, 12, 24): "Wigilia",
         datetime.date(year, 12, 25): "Bo¿e Narodzenie (dzieñ 1)",
         datetime.date(year, 12, 26): "Bo¿e Narodzenie (dzieñ 2)",
     }

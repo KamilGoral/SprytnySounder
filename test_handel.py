@@ -19,29 +19,35 @@ def demo():
     assert d(2026, 4, 26) in n2026
     assert d(2026, 6, 28) in n2026
     assert d(2026, 8, 30) in n2026
-    assert d(2026, 12, 13) in n2026, "dwie niedziele przed Boza Narodzeniem"
-    assert d(2026, 12, 20) in n2026, "20.12 to niedziela handlowa - tu byl blad (wychodzilo 6.12)"
-    assert d(2026, 12, 6) not in n2026
-    assert len(n2026) == 7
+    # od 2025 trzy niedziele przed Wigilia (6.12.2026 grala cisza w Sulkowicach)
+    assert d(2026, 12, 6) in n2026 and d(2026, 12, 13) in n2026 and d(2026, 12, 20) in n2026
+    assert len(n2026) == 8
 
     # 2025: Boze Narodzenie w czwartek - inny uklad, ta sama pulapka
     n2025 = get_trade_sundays(2025)
-    assert d(2025, 12, 21) in n2025 and d(2025, 12, 14) in n2025
-    assert d(2025, 12, 7) not in n2025
+    assert {d(2025, 12, 7), d(2025, 12, 14), d(2025, 12, 21)} <= set(n2025)
 
     # 2027: 25.12 wypada w sobote
     n2027 = get_trade_sundays(2027)
-    assert d(2027, 12, 19) in n2027 and d(2027, 12, 12) in n2027
+    assert {d(2027, 12, 5), d(2027, 12, 12), d(2027, 12, 19)} <= set(n2027)
+
+    # 2028: 24.12 w niedziele - Wigilia wolna, handlowe 3, 10, 17
+    n2028 = get_trade_sundays(2028)
+    assert d(2028, 12, 24) not in n2028
+    assert {d(2028, 12, 3), d(2028, 12, 10), d(2028, 12, 17)} <= set(n2028)
 
     # --- Czy wolno grac ---
     assert not is_trade_day(d(2026, 7, 26)), "zwykla niedziela = cisza (zgloszenie z Bielskiej)"
     assert is_trade_day(d(2026, 7, 26), sunday_inverted=True), "Krotka 2a handluje w niehandlowe"
     assert is_trade_day(d(2026, 7, 25)), "sobota"
     assert is_trade_day(d(2026, 12, 20)), "niedziela handlowa - ma grac"
+    assert is_trade_day(d(2026, 12, 6)), "pierwsza z trzech grudniowych - ma grac"
+    assert not is_trade_day(d(2026, 12, 24)), "Wigilia wolna od handlu"
+    assert not is_trade_day(d(2026, 12, 24), sunday_inverted=True)
     assert not is_trade_day(d(2026, 8, 15)), "swieto ma zamykac takze sklepy z odwroconymi..."
     assert not is_trade_day(d(2026, 8, 15), sunday_inverted=True), "...niedzielami"
 
-    print("OK - kalendarz handlowy: niedziele handlowe 2025-2027 i swieta licza sie poprawnie")
+    print("OK - kalendarz handlowy: niedziele handlowe 2025-2028 i swieta licza sie poprawnie")
 
 
 if __name__ == "__main__":
